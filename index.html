@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flip Clock</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#191919}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 </style></head><body><canvas id="c" role="img"></canvas>
 <script>
@@ -33,7 +33,7 @@ function draw(){
   const now=Date.now(),d=new Date(),h=d.getHours(),ap=h<12?'AM':'PM';
   set(S[0],String(h%12||12),now);set(S[1],String(d.getMinutes()).padStart(2,'0'),now);
   cv.setAttribute('aria-label',S[0].v+':'+S[1].v+' '+ap);
-  g.setTransform(K,0,0,K,0,0);g.fillStyle=grey(25);g.fillRect(0,0,W,H);
+  g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,W,H);
   flip(0,S[0],now);flip(1,S[1],now);
   {const m=IMG[ap],w=m.width*.24,h=m.height*.24;g.drawImage(m,XS[0]+12,TY+CH-h-10,w,h);}
   requestAnimationFrame(draw);
