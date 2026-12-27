@@ -13,19 +13,22 @@ const cache={};
 function face(v,i){
   const key=i+':'+v;if(cache[key])return cache[key];
   const c=document.createElement('canvas');c.width=CW*K;c.height=CH*K;const x=c.getContext('2d');x.scale(K,K);
-  x.beginPath();x.roundRect(0,0,CW,CH,6);x.clip();x.fillStyle=grey(32);x.fillRect(0,0,CW,CH);
+  x.beginPath();x.roundRect(0,0,CW,CH,6);x.clip();
   const ds=[...v].map(n=>IMG[n]),gap=8,unit=170/348,total=ds.reduce((t,m)=>t+m.width*unit/.75*.75,0)+gap*(ds.length-1),fit=Math.min(1,(CW-20)/total);
   let dx=(CW-total*fit)/2;
   for(const m of ds){const w=m.width*unit*fit,h=m.height*unit*fit;x.drawImage(m,dx,(CH-h)/2,w,h);dx+=w+gap*fit}
   return cache[key]=c;
 }
-function part(img,x,sy,y,h){g.drawImage(img,0,sy*K,CW*K,CH/2*K,x,y,CW,h)}
+function part(img,x,sy,y,h,sh=CH/2){g.drawImage(img,0,sy*K,CW*K,sh*K,x,y,CW,h)}
 function flip(i,s,now){
   const p=s.old===undefined?1:Math.min(1,(now-s.at)/600),n=face(s.v,i),o=face(p<1?s.old:s.v,i),h=CH/2,x=XS[i],mid=TY+h;
-  part(n,x,0,TY,h);part(o,x,h,mid,h);
-  if(p<1){const up=p<.5,k=h*Math.abs(Math.cos(p*Math.PI));
-    if(k>.3){const y=up?mid-k:mid;part(up?o:n,x,up?0:h,y,k);g.fillStyle=grey(0,(1-k/h)*.65);g.fillRect(x,y,CW,k)}}
-  g.fillStyle=grey(5);g.fillRect(x,mid-1.5,CW,3);
+  const up=p<.5,k=p<1?h*Math.abs(Math.cos(p*Math.PI)):0;
+  // the cards are see-through, so each still half is hidden where the moving flap covers it
+  const top=p<1&&up?h-k:h,skip=p<1&&!up?k:0;
+  if(top>.3)part(n,x,0,TY,top,top);
+  if(h-skip>.3)part(p<1?o:n,x,h+skip,mid+skip,h-skip,h-skip);
+  if(k>.3){g.globalAlpha=.4+.6*k/h;part(up?o:n,x,up?0:h,up?mid-k:mid,k);g.globalAlpha=1}
+  g.clearRect(x,mid-1.5,CW,3);
 }
 const S=[{},{}],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function set(s,v,now){if(s.v===v)return;s.old=s.v;s.v=v;s.at=now}
